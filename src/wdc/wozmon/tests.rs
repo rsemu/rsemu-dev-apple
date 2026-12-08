@@ -18,7 +18,7 @@ fn the_reset_vector_is_the_manuals_own() {
 /// this *is* the 1976 monitor.
 #[test]
 fn only_the_pia_blocks_were_replaced() {
-    const PATCHED: [core::ops::Range<usize>; 3] = [0x02..0x0f, 0x29..0x31, 0xef..0xf8];
+    const PATCHED: [::core::ops::Range<usize>; 3] = [0x02..0x0f, 0x29..0x31, 0xef..0xf8];
     for (i, (&now, &then)) in WOZMON_PAGE.iter().zip(ORIGINAL_PAGE).enumerate() {
         if PATCHED.iter().any(|r| r.contains(&i)) {
             continue;

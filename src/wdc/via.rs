@@ -75,9 +75,9 @@
 //! character LCD from them. Nothing here models the LCD; the ports are visible
 //! and settable so that when one is written it has something to attach to.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::sync::Arc;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};

@@ -73,10 +73,10 @@
 //!   repeated four times, which is what A0/A1-only decoding gives — and leaves
 //!   the rest of the page on the open bus.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::Arc;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Result};

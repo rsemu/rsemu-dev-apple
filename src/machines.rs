@@ -18,7 +18,7 @@ pub static APPLE1: CatalogEntry = CatalogEntry {
     name: "apple1",
     summary: "Apple 1 (1976): 6502, 4K RAM, MC6821 keyboard and display",
     media: &["rom"],
-    source: include_str!("../../../machines/apple1.machine"),
+    source: include_str!("../machines/apple1.machine"),
 };
 
 /// Ben Eater's 6502 breadboard computer, when this build has a 6502 and the
@@ -33,7 +33,7 @@ pub static BENEATER_6502: CatalogEntry = CatalogEntry {
     name: "beneater-6502",
     summary: "Ben Eater's 6502 breadboard computer: 1 MHz, 16K RAM, 65C51 serial, 65C22",
     media: &["rom"],
-    source: include_str!("../../../machines/beneater-6502.machine"),
+    source: include_str!("../machines/beneater-6502.machine"),
 };
 
 /// The Apple 1's socket: rsemu's own monitor, and nothing of unclear

@@ -122,10 +122,10 @@
 //! guest polling TDRE wait as long as the hardware would. With `paced = false`
 //! the byte is gone before the store finishes, which is what a test wants.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::Arc;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};

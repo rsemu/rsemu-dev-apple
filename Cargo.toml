@@ -1,0 +1,105 @@
+[package]
+name          = "rsemu-dev-apple"
+version       = "0.1.0"
+edition       = "2024"
+# The floor rsemu holds to (its Cargo.toml says why); CI builds on it.
+rust-version  = "1.91"
+authors       = ["Karpeles Lab Inc."]
+license       = "MIT"
+description   = "Apple 1 and Ben Eater 6502 boards for the rsemu emulator"
+repository    = "https://github.com/rsemu/rsemu-dev-apple"
+homepage      = "https://github.com/rsemu/rsemu"
+readme        = "README.md"
+keywords      = ["emulator", "emulation", "no_std"]
+categories    = ["emulators", "no-std"]
+# What ships is what a dependent compiles: `src/` and the files it
+# `include_str!`s. Tests, docs, scripts and CI stay in the repository, and so
+# do the in-tree unit-test files, which only `cfg(test)` declares.
+exclude = [
+    "/.github",
+    "/docs",
+    "/scripts",
+    "/tests",
+    "/fuzz",
+    "/benches",
+    "/CLAUDE.md",
+    "/release-plz.toml",
+    "/CHANGELOG.md",
+    "/src/**/tests.rs",
+    "/src/**/tests/",
+    "/src/**/tests_*.rs",
+    "/src/**/*tests.rs",
+    "/src/**/conformance.rs",
+    "/machines/tests",
+]
+
+[dependencies]
+rsemu-core = { version = "0.1", default-features = false }
+rsemu-cpu-mos6502 = { version = "0.1", default-features = false, optional = true }
+
+[features]
+# `std` is a default feature, as in rsemu: `--no-default-features` is the
+# `no_std` build. A dependent names exactly the components it wants; every
+# component feature has the same name as in rsemu, and a name that belongs to
+# another rsemu crate is forwarded to it (docs/split/design.md §3).
+default = ["std"]
+
+# `cpu-mos6502`'s `cpu-mos6502`, forwarded: the code here names it.
+cpu-mos6502 = ["rsemu-cpu-mos6502", "rsemu-cpu-mos6502/cpu-mos6502"]
+
+# The Apple 1's chips (src/dev/apple1): the MC6821 PIA as that board wires it —
+# keyboard on port A, a 40x24 character terminal on port B — the 256-byte
+# monitor ROM socket at $FF00, and RSMON, rsemu's own monitor for it. `no_std +
+# alloc` and dependency-free. Uses the character-device seam in `host::chardev`,
+# which is `no_std` too; only its terminal backend needs `std`.
+dev-apple1 = []
+
+# The WDC 65xx peripherals (src/dev/wdc): the W65C51N ACIA as a character
+# device, the W65C22 VIA with both ports and both timers, and the 32 KiB
+# program EEPROM socket a 6502 breadboard computer boots from — plus
+# RSMON/serial, rsemu's own monitor for it. `no_std + alloc` and
+# dependency-free. Uses the character-device seam in `host::chardev`, which is
+# `no_std` too; only its terminal backend needs `std`.
+dev-wdc = []
+
+# The Apple 1 as a machine (machines/apple1.machine plus the classes it names).
+# The smallest complete machine rsemu ships and the first one a person can type
+# at: `rsemu run apple1` boots a monitor over the terminal. Adds no
+# dependencies.
+machine-apple1 = ["cpu-mos6502", "dev-apple1"]
+
+# Ben Eater's 6502 breadboard computer as a machine
+# (machines/beneater-6502.machine plus the classes it names): a 6502 at 1 MHz,
+# 16 KiB of RAM, a serial console on the ACIA, a VIA, and 32 KiB of ROM.
+# `rsemu run beneater-6502` boots a monitor over the terminal. Adds no
+# dependencies.
+machine-beneater = ["cpu-mos6502", "dev-wdc"]
+
+# Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
+# every commit — the emulation core must never depend on `std` (ROADMAP.md §0).
+std = ["rsemu-core/std", "rsemu-cpu-mos6502?/std"]
+
+# The optional dependency on `rsemu-cpu-mos6502`, turned on by the features that need it.
+rsemu-cpu-mos6502 = ["dep:rsemu-cpu-mos6502"]
+
+[lints.rust]
+# Scoped `#[allow(unsafe_code)]` only in the subsystems rsemu's CLAUDE.md lists.
+unsafe_code       = "deny"
+missing_docs      = "warn"
+unreachable_pub   = "warn"
+
+[lints.clippy]
+# Guest arithmetic wraps by definition, so the intent is spelled out at every
+# site rather than inherited from the build profile.
+arithmetic_side_effects = "allow"
+
+# See rsemu's Cargo.toml: full DWARF makes the test binaries enormous.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
