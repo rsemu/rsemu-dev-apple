@@ -1,5 +1,10 @@
 # rsemu-dev-apple
 
+[![CI](https://github.com/rsemu/rsemu-dev-apple/actions/workflows/ci.yml/badge.svg)](https://github.com/rsemu/rsemu-dev-apple/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/rsemu-dev-apple.svg)](https://crates.io/crates/rsemu-dev-apple)
+[![docs.rs](https://img.shields.io/docsrs/rsemu-dev-apple)](https://docs.rs/rsemu-dev-apple)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Apple 1 and Ben Eater 6502 boards for the rsemu emulator.
 
 Part of [rsemu](https://github.com/rsemu/rsemu), a multiplatform emulator in
