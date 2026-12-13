@@ -111,7 +111,7 @@
 //! this register, which is a stated limit rather than an oversight. Re-rating
 //! a clock domain from a guest register write is now something a device can do
 //! — `core::clock`'s [`ClockControl`](crate::core::clock::ClockControl), and
-//! `docs/techniques/clock-control.md` — so the limit is that nothing has asked
+//! [clock control](https://github.com/rsemu/rsemu-core/blob/master/docs/techniques/clock-control.md) — so the limit is that nothing has asked
 //! this device for it, not that there is nowhere to ask.
 //!
 //! # Pacing
