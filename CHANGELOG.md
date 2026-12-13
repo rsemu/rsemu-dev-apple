@@ -10,6 +10,15 @@ rsemu 0.0.29. For the history of this code before 0.1.0, see
 [rsemu's changelog](https://github.com/rsemu/rsemu/blob/master/CHANGELOG.md).
 
 ## [Unreleased]
+## [0.2.3](https://github.com/rsemu/rsemu-dev-apple/compare/v0.2.2...v0.2.3) - 2026-12-13
+
+### Other
+
+- publish releases using crates.io trusted publishing
+- import device dependencies directly
+- align contributor guidance with the split repositories
+- show a runnable catalog example and the local checkout layout
+- point the ACIA pacing notes at the core clock guide
 ## [0.2.2](https://github.com/rsemu/rsemu-dev-apple/compare/v0.2.1...v0.2.2) - 2026-12-13
 
 ### Added
