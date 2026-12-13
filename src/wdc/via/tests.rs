@@ -1,8 +1,8 @@
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::wire::{Wire, WireId};
 use alloc::string::ToString;
 use alloc::vec::Vec;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::wire::{Wire, WireId};
 
 fn port(via: &Via) -> Arc<ViaPort> {
     Arc::new(ViaPort {
@@ -292,7 +292,7 @@ fn a_snapshot_round_trips_to_identical_state() {
 
 #[test]
 fn the_class_is_registrable_and_takes_no_properties() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     let class = registry.get(CLASS_NAME).expect("registered");
     assert_eq!(class.version, STATE_VERSION);

@@ -1,7 +1,7 @@
 use super::*;
-use crate::core::props::Media;
-use crate::dev::wdc::monitor::RSMON_IMAGE;
+use crate::wdc::monitor::RSMON_IMAGE;
 use alloc::string::ToString;
+use rsemu_core::props::Media;
 
 #[test]
 fn the_shipped_monitor_fills_the_socket_and_boots_to_itself() {

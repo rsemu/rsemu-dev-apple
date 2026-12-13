@@ -1,9 +1,9 @@
 use super::*;
-use crate::core::props::Value;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::host::chardev::CharPort;
 use alloc::string::ToString;
 use alloc::vec::Vec;
+use rsemu_core::host::chardev::CharPort;
+use rsemu_core::props::Value;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// An ACIA with the far end of its port in hand, running flat out.
 fn wired() -> (Acia, Arc<CharPort>) {
@@ -147,7 +147,7 @@ fn the_transmitter_holds_the_byte_until_a_clock_tick_releases_it() {
     assert!(port.drain().is_empty(), "one character time has not passed");
 
     let consumed = acia.run(Budget {
-        until: crate::core::clock::GlobalTime::from_nanos(0),
+        until: rsemu_core::clock::GlobalTime::from_nanos(0),
         ticks: 1,
     });
     assert_eq!(consumed.ticks, 1, "the domain must advance");
@@ -162,7 +162,7 @@ fn a_port_that_will_not_take_the_byte_keeps_the_guest_waiting() {
     // a guest polling it spins rather than losing the character.
     let (acia, port) = wired();
     initialise(&acia);
-    port.write(&alloc::vec![b'x'; crate::host::chardev::PORT_CAPACITY]);
+    port.write(&alloc::vec![b'x'; rsemu_core::host::chardev::PORT_CAPACITY]);
     poke(&acia, 0, b'A');
     assert_eq!(acia.status() & ST_TDRE, 0, "still holding it");
     let _ = port.drain();
@@ -328,7 +328,7 @@ fn properties_are_checked() {
 
 #[test]
 fn the_class_is_registrable_and_describes_itself() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     let class = registry.get(CLASS_NAME).expect("registered");
     assert_eq!(class.version, STATE_VERSION);
@@ -342,7 +342,7 @@ fn the_class_is_registrable_and_describes_itself() {
 
 /// A wire with one source, so the pin has something to drive.
 fn dummy_source() -> WireSource {
-    use crate::core::wire::{Wire, WireId};
+    use rsemu_core::wire::{Wire, WireId};
     let src = WireId::new(1);
     WireSource::new(Wire::builder().source(src).build_shared(), src)
 }

@@ -8,7 +8,7 @@
 //! # Why this is not a generic `rom` class
 //!
 //! A generic one belongs beside `ram` in the language's own built-ins
-//! ([`machine::builtin`](crate::machine::builtin)) and should be written there
+//! ([`machine::builtin`](rsemu_core::machine::builtin)) and should be written there
 //! when a second machine wants one. This class exists because it knows one
 //! thing that a generic one could not: **the socket is 256 bytes**. An image
 //! that does not fit is rejected by name here, rather than becoming a machine
@@ -19,11 +19,11 @@ use alloc::format;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{Region, RegionRef, RomStore, RomWrite};
-use crate::machine::realize::Instance;
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{Region, RegionRef, RomStore, RomWrite};
 
 /// The class name a machine description writes.
 const CLASS_NAME: &str = "apple1.rom";
@@ -142,7 +142,7 @@ pub static ROM_CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&ROM_CLASS)
 }
 
@@ -151,14 +151,14 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(MonitorRom::new(props)?)))
 }
 
 /// What the validator should know about `apple1.rom`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PropSchema};
     ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("rom", ValueKind::Media).required())
         .region("")

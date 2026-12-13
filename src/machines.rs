@@ -5,12 +5,12 @@
 
 // Every board is optional; a build with none still compiles this module.
 #[allow(unused_imports)]
-use crate::machine::{BuiltinImage, Catalog, CatalogEntry};
+use rsemu_core::machine::{BuiltinImage, Catalog, CatalogEntry};
 
 /// The Apple 1, when this build has a 6502 and the board's chips.
 ///
 /// The `rom` slot has a default nothing else does: `rsemu run apple1` with no
-/// `--rom` binds [`RSMON`](crate::dev::apple1::RSMON), rsemu's own monitor, so
+/// `--rom` binds [`RSMON`](crate::apple1::RSMON), rsemu's own monitor, so
 /// the machine demonstrates itself without a ROM of unclear provenance.
 #[cfg(feature = "machine-apple1")]
 #[cfg_attr(docsrs, doc(cfg(feature = "machine-apple1")))]
@@ -25,7 +25,7 @@ pub static APPLE1: CatalogEntry = CatalogEntry {
 /// board's chips.
 ///
 /// The `rom` slot has a default: `rsemu run beneater-6502` with no `--rom`
-/// binds [`RSMON_IMAGE`](crate::dev::wdc::RSMON_IMAGE), rsemu's own monitor,
+/// binds [`RSMON_IMAGE`](crate::wdc::RSMON_IMAGE), rsemu's own monitor,
 /// and `--monitor wozmon` binds the 1976 Woz Monitor instead.
 #[cfg(feature = "machine-beneater")]
 #[cfg_attr(docsrs, doc(cfg(feature = "machine-beneater")))]
@@ -43,7 +43,7 @@ static APPLE1_IMAGES: [BuiltinImage; 1] = [BuiltinImage {
     name: "rsmon",
     summary: "RSMON, rsemu's own 256-byte monitor: examine, deposit, run",
     slot: "rom",
-    bytes: crate::dev::apple1::RSMON.as_slice(),
+    bytes: crate::apple1::RSMON.as_slice(),
 }];
 
 /// Ben Eater's EEPROM socket, and the one machine that offers a choice.
@@ -53,13 +53,13 @@ static BENEATER_IMAGES: [BuiltinImage; 2] = [
         name: "rsmon",
         summary: "RSMON/serial, rsemu's own monitor over the 65C51 at 19200 baud",
         slot: "rom",
-        bytes: crate::dev::wdc::RSMON_IMAGE.as_slice(),
+        bytes: crate::wdc::RSMON_IMAGE.as_slice(),
     },
     BuiltinImage {
         name: "wozmon",
         summary: "the Woz Monitor of 1976, re-plumbed onto the ACIA (public domain)",
         slot: "rom",
-        bytes: crate::dev::wdc::WOZMON_IMAGE.as_slice(),
+        bytes: crate::wdc::WOZMON_IMAGE.as_slice(),
     },
 ];
 
@@ -71,16 +71,16 @@ static BENEATER_IMAGES: [BuiltinImage; 2] = [
 /// If a board or template of the same name and different text is already in
 /// the catalog, or registering a family fails.
 #[allow(unused_variables)]
-pub(crate) fn register(c: &mut Catalog) -> crate::core::Result<()> {
+pub(crate) fn register(c: &mut Catalog) -> rsemu_core::Result<()> {
     #[cfg(feature = "machine-apple1")]
     {
-        crate::cpu::mos6502::register(c)?;
+        rsemu_cpu_mos6502::register(c)?;
         c.add_machine(&APPLE1)?;
         c.add_builtins(APPLE1.name, &APPLE1_IMAGES);
     }
     #[cfg(feature = "machine-beneater")]
     {
-        crate::cpu::mos6502::register(c)?;
+        rsemu_cpu_mos6502::register(c)?;
         c.add_machine(&BENEATER_6502)?;
         c.add_builtins(BENEATER_6502.name, &BENEATER_IMAGES);
     }

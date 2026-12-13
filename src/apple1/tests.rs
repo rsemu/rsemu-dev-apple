@@ -10,9 +10,9 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::clock::GlobalTime;
-use crate::host::chardev::{CharPort, ports};
-use crate::machine::{Catalog, Machine, build};
+use rsemu_core::clock::GlobalTime;
+use rsemu_core::host::chardev::{CharPort, ports};
+use rsemu_core::machine::{Catalog, Machine, build};
 
 use super::monitor::RSMON;
 
@@ -27,7 +27,7 @@ use super::monitor::RSMON;
 /// memory dump crawl past.
 fn boot(port_name: &str, paced: bool) -> (Machine, Arc<CharPort>) {
     let mut catalog = Catalog::new();
-    crate::dev::apple::register(&mut catalog).expect("the Apple family composes");
+    crate::register(&mut catalog).expect("the Apple family composes");
     let mut options = catalog.build_options();
     options.realize.media.insert("rom", &RSMON[..]);
     let options = options
@@ -37,7 +37,7 @@ fn boot(port_name: &str, paced: bool) -> (Machine, Arc<CharPort>) {
     let registry = catalog.registry();
     let machine = match build(
         "apple1.machine",
-        crate::dev::apple::machines::APPLE1.source,
+        crate::machines::APPLE1.source,
         registry,
         &options,
     ) {
@@ -133,8 +133,8 @@ fn it_deposits_a_byte_and_reads_it_back() {
     let byte = space
         .read(
             0x0300,
-            crate::core::value::Width::U8,
-            crate::core::space::MemAttrs::DEBUG,
+            rsemu_core::value::Width::U8,
+            rsemu_core::space::MemAttrs::DEBUG,
         )
         .expect("ram answers");
     assert_eq!(byte, 0xaa);
@@ -231,7 +231,7 @@ fn the_cpu_runs_at_the_apple_1s_clock() {
 
     let domain = machine
         .device("cpu")
-        .and_then(crate::machine::machine::DeviceEntry::domain)
+        .and_then(rsemu_core::machine::machine::DeviceEntry::domain)
         .expect("the cpu has a clock domain");
     let ticks = machine.clocks().ticks(domain).expect("a tick count");
 
@@ -260,7 +260,7 @@ fn the_woz_monitor_boots_and_answers_a_memory_dump() {
     let image = std::fs::read(&path).expect("RSEMU_APPLE1_ROM is readable");
 
     let mut catalog = Catalog::new();
-    crate::dev::apple::register(&mut catalog).expect("the Apple family composes");
+    crate::register(&mut catalog).expect("the Apple family composes");
     let mut options = catalog.build_options();
     options.realize.media.insert("rom", image.as_slice());
     let options = options
@@ -269,7 +269,7 @@ fn the_woz_monitor_boots_and_answers_a_memory_dump() {
     let registry = catalog.registry();
     let mut machine = match build(
         "apple1.machine",
-        crate::dev::apple::machines::APPLE1.source,
+        crate::machines::APPLE1.source,
         registry,
         &options,
     ) {

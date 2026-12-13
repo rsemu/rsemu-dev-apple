@@ -12,7 +12,7 @@
 //! generic `rom` built-in yet: `machine::builtin` ships `ram` and nothing else.
 //! When a second board wants one, a generic `rom` class belongs beside `ram`
 //! there and this file collapses into a size property — the same argument
-//! [`apple1::rom`](crate::dev::apple1::rom) makes for its own 256-byte socket.
+//! [`apple1::rom`](crate::apple1::rom) makes for its own 256-byte socket.
 //!
 //! What a generic one could not know is the thing this class exists for: **the
 //! socket is 32 KiB**. An image that does not fit is rejected by name here,
@@ -23,11 +23,11 @@ use alloc::format;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{Region, RegionRef, RomStore, RomWrite};
-use crate::machine::realize::Instance;
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{Region, RegionRef, RomStore, RomWrite};
 
 /// The class name a machine description writes.
 const CLASS_NAME: &str = "beneater.rom";
@@ -149,7 +149,7 @@ pub static ROM_CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&ROM_CLASS)
 }
 
@@ -158,14 +158,14 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(ProgramRom::new(props)?)))
 }
 
 /// What the validator should know about `beneater.rom`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PropSchema};
     ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("rom", ValueKind::Media).required())
         .region("")

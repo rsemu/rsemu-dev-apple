@@ -56,8 +56,8 @@ pub use rom::MonitorRom;
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if a name is already claimed.
-pub fn register(registry: &mut crate::core::Registry) -> crate::core::Result<()> {
+/// [`Error::Config`](rsemu_core::Error::Config) if a name is already claimed.
+pub fn register(registry: &mut rsemu_core::Registry) -> rsemu_core::Result<()> {
     pia::register(registry)?;
     rom::register(registry)
 }
@@ -67,13 +67,13 @@ pub fn register(registry: &mut crate::core::Registry) -> crate::core::Result<()>
 /// # Errors
 ///
 /// As [`register`].
-pub fn bind(bindings: &mut crate::machine::Bindings) -> crate::core::Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> rsemu_core::Result<()> {
     pia::bind(bindings)?;
     rom::bind(bindings)
 }
 
 /// Every Apple 1 class's validator schema.
 #[must_use]
-pub fn schemas() -> alloc::vec::Vec<crate::machine::validate::ClassSchema> {
+pub fn schemas() -> alloc::vec::Vec<rsemu_core::machine::validate::ClassSchema> {
     alloc::vec![pia::schema(), rom::schema()]
 }

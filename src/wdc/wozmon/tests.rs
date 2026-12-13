@@ -47,7 +47,7 @@ fn only_the_pia_blocks_were_replaced() {
 #[cfg(feature = "cpu-mos6502")]
 #[test]
 fn the_listing_walks_the_manuals_own_addresses() {
-    use crate::cpu::mos6502::disasm::disassemble_run;
+    use rsemu_cpu_mos6502::disasm::disassemble_run;
 
     // The *unpatched* page, so this says something about the transcription
     // rather than about the surgery. What the surgery preserved is

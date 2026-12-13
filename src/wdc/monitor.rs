@@ -10,7 +10,7 @@
 //! vendors it nor copies from it. Point `--rom` at an image if you have one;
 //! give no `--rom` and you get this.
 //!
-//! This is a rewrite of [`apple1::monitor`](crate::dev::apple1::monitor)'s
+//! This is a rewrite of [`apple1::monitor`](crate::apple1::monitor)'s
 //! RSMON — ours, © Karpelès Lab Inc., MIT like the rest of the crate — moved
 //! from `$FF00` to `$8000` and re-plumbed onto a
 //! [`w65c51n`](super::acia). The serial version is *shorter* than the PIA one:

@@ -30,7 +30,7 @@ fn the_image_is_the_code_then_unprogrammed_cells() {
 #[cfg(feature = "cpu-mos6502")]
 #[test]
 fn every_instruction_decodes_and_only_the_acia_is_touched() {
-    use crate::cpu::mos6502::disasm::disassemble_run;
+    use rsemu_cpu_mos6502::disasm::disassemble_run;
 
     let code_end = (RSMON_BASE as u16).wrapping_add(RSMON.len() as u16 - 6);
     let run = disassemble_run(RSMON_BASE as u16, RSMON.len(), |addr| {

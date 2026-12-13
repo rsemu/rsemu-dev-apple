@@ -78,16 +78,16 @@ use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::Arc;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{Budget, Consumed};
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::value::{Endian, Width};
-use crate::host::chardev::{CharDevice, ports};
-use crate::machine::realize::Instance;
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Result};
+use rsemu_core::host::chardev::{CharDevice, ports};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{Budget, Consumed};
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::value::{Endian, Width};
 
 /// The class name a machine description writes.
 const CLASS_NAME: &str = "apple1.pia";
@@ -190,7 +190,7 @@ impl Pia {
     ///
     /// # Errors
     ///
-    /// [`Error::Property`](crate::core::Error::Property) if a property is of the wrong kind, or if one this
+    /// [`Error::Property`](rsemu_core::Error::Property) if a property is of the wrong kind, or if one this
     /// class does not know was given.
     pub fn new(props: &Props) -> Result<Pia> {
         let mut r = props.reader();
@@ -502,7 +502,7 @@ impl Instance for Pia {}
 /// strapped to +5 V, no lower case at all, and "rub out" rather than a
 /// backspace. Translating here rather than in the backend is deliberate — this
 /// is a property of the *keyboard*, and a 16550 on the same
-/// [`CharDevice`](crate::host::chardev::CharDevice) must not inherit it.
+/// [`CharDevice`](rsemu_core::host::chardev::CharDevice) must not inherit it.
 fn keyboard_code(byte: u8) -> u8 {
     let ascii = match byte {
         // Both line endings are Return; a host sending CR LF would otherwise
@@ -520,8 +520,8 @@ fn keyboard_code(byte: u8) -> u8 {
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+/// [`Error::Config`](rsemu_core::Error::Config) if something already claimed the name.
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&PIA_CLASS)
 }
 
@@ -529,15 +529,15 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+/// [`Error::Config`](rsemu_core::Error::Config) if the class is already bound.
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Pia::new(props)?)))
 }
 
 /// What the validator should know about `apple1.pia`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PropSchema};
     ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("port", ValueKind::Str))
         .prop(PropSchema::new("paced", ValueKind::Bool))

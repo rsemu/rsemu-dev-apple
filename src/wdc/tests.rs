@@ -11,9 +11,9 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::clock::GlobalTime;
-use crate::host::chardev::{CharPort, ports};
-use crate::machine::{Catalog, Machine, build};
+use rsemu_core::clock::GlobalTime;
+use rsemu_core::host::chardev::{CharPort, ports};
+use rsemu_core::machine::{Catalog, Machine, build};
 
 use super::monitor::RSMON_IMAGE;
 use super::wozmon::WOZMON_IMAGE;
@@ -28,7 +28,7 @@ use super::wozmon::WOZMON_IMAGE;
 /// memory dump arrive one character at a time.
 fn boot(port_name: &str, paced: bool, image: &[u8]) -> (Machine, Arc<CharPort>) {
     let mut catalog = Catalog::new();
-    crate::dev::apple::register(&mut catalog).expect("the Apple family composes");
+    crate::register(&mut catalog).expect("the Apple family composes");
     let mut options = catalog.build_options();
     options.realize.media.insert("rom", image);
     let options = options
@@ -38,7 +38,7 @@ fn boot(port_name: &str, paced: bool, image: &[u8]) -> (Machine, Arc<CharPort>) 
     let registry = catalog.registry();
     let machine = match build(
         "beneater-6502.machine",
-        crate::dev::apple::machines::BENEATER_6502.source,
+        crate::machines::BENEATER_6502.source,
         registry,
         &options,
     ) {
@@ -79,8 +79,8 @@ fn peek(machine: &Machine, addr: u64) -> u8 {
         .expect("cpubus")
         .read(
             addr,
-            crate::core::value::Width::U8,
-            crate::core::space::MemAttrs::DEBUG,
+            rsemu_core::value::Width::U8,
+            rsemu_core::space::MemAttrs::DEBUG,
         )
         .expect("open bus answers everything") as u8
 }
@@ -109,9 +109,9 @@ fn the_address_decoding_is_the_boards() {
     space
         .write(
             0x3fff,
-            crate::core::value::Width::U8,
+            rsemu_core::value::Width::U8,
             0x5a,
-            crate::core::space::MemAttrs::DEFAULT,
+            rsemu_core::space::MemAttrs::DEFAULT,
         )
         .expect("the top of RAM is writable");
     assert_eq!(peek(&machine, 0x3fff), 0x5a);
@@ -152,7 +152,7 @@ fn the_cpu_runs_at_one_megahertz_exactly() {
 
     let cpu = machine
         .device("cpu")
-        .and_then(crate::machine::machine::DeviceEntry::domain)
+        .and_then(rsemu_core::machine::machine::DeviceEntry::domain)
         .expect("the cpu has a clock domain");
     let ticks = machine.clocks().ticks(cpu).expect("a tick count");
     // A whole number, because the can really is 1.000 MHz — this is the board
@@ -163,7 +163,7 @@ fn the_cpu_runs_at_one_megahertz_exactly() {
     // The VIA counts the same clock, so its timers are exact against the CPU.
     let via = machine
         .device("via")
-        .and_then(crate::machine::machine::DeviceEntry::domain)
+        .and_then(rsemu_core::machine::machine::DeviceEntry::domain)
         .expect("the via has a clock domain");
     assert_eq!(machine.clocks().ticks(via).expect("ticks"), ticks);
 
@@ -171,7 +171,7 @@ fn the_cpu_runs_at_one_megahertz_exactly() {
     // second, which is 19200 baud 8-N-1.
     let acia = machine
         .device("acia")
-        .and_then(crate::machine::machine::DeviceEntry::domain)
+        .and_then(rsemu_core::machine::machine::DeviceEntry::domain)
         .expect("the acia has a clock domain");
     let chars = machine.clocks().ticks(acia).expect("ticks");
     assert!(
@@ -317,8 +317,8 @@ fn a_scripted_session_is_deterministic_and_snapshots() {
 /// reports it at all.
 #[test]
 fn a_via_timer_expires_on_the_cycle_it_should() {
-    use crate::core::space::MemAttrs;
-    use crate::core::value::Width;
+    use rsemu_core::space::MemAttrs;
+    use rsemu_core::value::Width;
 
     let (mut machine, _port) = boot("beneater.test.timer", false, RSMON_IMAGE);
     let poke = |machine: &Machine, addr: u64, value: u64| {

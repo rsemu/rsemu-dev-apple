@@ -31,7 +31,7 @@ fn the_code_stops_short_of_the_vectors() {
 #[cfg(feature = "cpu-mos6502")]
 #[test]
 fn every_instruction_decodes_and_only_the_pia_is_touched() {
-    use crate::cpu::mos6502::disasm::disassemble_run;
+    use rsemu_cpu_mos6502::disasm::disassemble_run;
 
     let run = disassemble_run(RSMON_BASE as u16, 256, |addr| {
         RSMON
