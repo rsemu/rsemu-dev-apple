@@ -63,7 +63,7 @@ pub mod machines;
 // compiles this module.
 #[allow(unused_variables)]
 pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
-    c.family("dev-apple", |c| {
+    c.versioned_family("dev-apple", crate::VERSION, |c| {
         #[cfg(feature = "dev-apple1")]
         c.add_classes(
             crate::dev::apple1::register,
